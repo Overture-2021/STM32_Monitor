@@ -104,7 +104,9 @@ int main(void)
 
 
 		// Fall detection logic
-
+		if (accel_vector_magnitude < 8.0f && gyro_vector_magnitude > 100.0f) {
+			fall = 1; // Fall detected
+		}
 		// End of fall detection logic
 
 		/***************************UART transmission*******************************************/
@@ -152,6 +154,9 @@ int main(void)
 			HAL_UART_Transmit(&huart1, (uint8_t*)buffer, strlen(buffer), HAL_MAX_DELAY);
 
 			sprintf(buffer, "Gyroscope vector magnitude : %f;\r\n\n", gyro_vector_magnitude);
+			HAL_UART_Transmit(&huart1, (uint8_t*)buffer, strlen(buffer), HAL_MAX_DELAY);
+
+			sprintf(buffer, "Fall detected : %d;\r\n\n", fall);
 			HAL_UART_Transmit(&huart1, (uint8_t*)buffer, strlen(buffer), HAL_MAX_DELAY);
 		}
 
@@ -224,3 +229,4 @@ int _isatty(int file) { return 1; }
 int _close(int file) { return -1; }
 int _getpid(void) { return 1; }
 int _kill(int pid, int sig) { return -1; }
+
