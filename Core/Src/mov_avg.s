@@ -40,5 +40,5 @@ mov_avg:
  	ADD R3, R4
  	SUBS R2, #1
  	BNE LOOP
- UDIV R0, R3, R0
+ SDIV R0, R3, R0
  POP {r2-r11, pc}

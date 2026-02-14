@@ -13,6 +13,7 @@
 
 #include "stdio.h"
 #include "string.h"
+#include <math.h>
 #include <sys/stat.h>
 
 static void UART1_Init(void);
@@ -47,6 +48,7 @@ int main(void)
 	int accel_buff_x[4]={0};
 	int accel_buff_y[4]={0};
 	int accel_buff_z[4]={0};
+	int fall = 0;
 	int i=0;
 	int delay_ms=100; //change delay time to suit your code
 
@@ -72,17 +74,17 @@ int main(void)
 
 		//The output of gyro has been made to display in dps(degree per second)
 		float gyro_velocity[3]={0.0};
-		gyro_velocity[0]=(gyro_data[0]*9.8/(1000));
-		gyro_velocity[1]=(gyro_data[1]*9.8/(1000));
-		gyro_velocity[2]=(gyro_data[2]*9.8/(1000));
+		gyro_velocity[0]=(gyro_data[0]*1.0/(1000));
+		gyro_velocity[1]=(gyro_data[1]*1.0/(1000));
+		gyro_velocity[2]=(gyro_data[2]*1.0/(1000));
 
 
 		//Preprocessing the filtered outputs  The same needs to be done for the output from the C program as well
-		float accel_filt_asm[3]={0}; // final value of filtered acceleration values
+		//float accel_filt_asm[3]={0}; // final value of filtered acceleration values
 
-		accel_filt_asm[0]= (float)mov_avg(N,accel_buff_x) * (9.8/1000.0f);
-		accel_filt_asm[1]= (float)mov_avg(N,accel_buff_y) * (9.8/1000.0f);
-		accel_filt_asm[2]= (float)mov_avg(N,accel_buff_z) * (9.8/1000.0f);
+		//accel_filt_asm[0]= (float)mov_avg(N,accel_buff_x) * (9.8/1000.0f);
+		//accel_filt_asm[1]= (float)mov_avg(N,accel_buff_y) * (9.8/1000.0f);
+		//accel_filt_asm[2]= (float)mov_avg(N,accel_buff_z) * (9.8/1000.0f);
 
 
 		//Preprocessing the filtered outputs  The same needs to be done for the output from the assembly program as well
@@ -91,6 +93,19 @@ int main(void)
 		accel_filt_c[0]=(float)mov_avg_C(N,accel_buff_x) * (9.8/1000.0f);
 		accel_filt_c[1]=(float)mov_avg_C(N,accel_buff_y) * (9.8/1000.0f);
 		accel_filt_c[2]=(float)mov_avg_C(N,accel_buff_z) * (9.8/1000.0f);
+		float accel_vector_magnitude = sqrtf((accel_filt_c[0] * accel_filt_c[0]) +
+				(accel_filt_c[1] * accel_filt_c[1]) +
+				(accel_filt_c[2] * accel_filt_c[2]));
+
+		//float gyro_filt_c[3]={0};
+		float gyro_vector_magnitude = sqrtf((gyro_velocity[0] * gyro_velocity[0]) +
+				(gyro_velocity[1] * gyro_velocity[1]) +
+				(gyro_velocity[2] * gyro_velocity[2]));
+
+
+		// Fall detection logic
+
+		// End of fall detection logic
 
 		/***************************UART transmission*******************************************/
 		char buffer[150]; // Create a buffer large enough to hold the text
@@ -99,7 +114,7 @@ int main(void)
 		if(i>=3)
 		{
 			// 1. First printf() Equivalent
-			sprintf(buffer, "Results of C execution for filtered accelerometer readings:\r\n");
+			sprintf(buffer, "Moving Average Filtered accelerometer readings:\r\n");
 			HAL_UART_Transmit(&huart1, (uint8_t*)buffer, strlen(buffer), HAL_MAX_DELAY);
 
 			// 2. Second printf() (with Floats) Equivalent
@@ -108,9 +123,13 @@ int main(void)
 					accel_filt_c[0], accel_filt_c[1], accel_filt_c[2]);
 			HAL_UART_Transmit(&huart1, (uint8_t*)buffer, strlen(buffer), HAL_MAX_DELAY);
 
+			sprintf(buffer, "Acceleration vector magnitude : %f;\r\n", accel_vector_magnitude);
+			HAL_UART_Transmit(&huart1, (uint8_t*)buffer, strlen(buffer), HAL_MAX_DELAY);
+
 			/******Transmitting results of asm execution over UART*********/
 
 			// 1. First printf() Equivalent
+			/*
 			sprintf(buffer, "Results of assembly execution for filtered accelerometer readings:\r\n");
 			HAL_UART_Transmit(&huart1, (uint8_t*)buffer, strlen(buffer), HAL_MAX_DELAY);
 
@@ -119,7 +138,7 @@ int main(void)
 			sprintf(buffer, "Averaged X : %f; Averaged Y : %f; Averaged Z : %f;\r\n",
 					accel_filt_asm[0], accel_filt_asm[1], accel_filt_asm[2]);
 			HAL_UART_Transmit(&huart1, (uint8_t*)buffer, strlen(buffer), HAL_MAX_DELAY);
-
+			*/
 			/******Transmitting Gyroscope readings over UART*********/
 
 			// 1. First printf() Equivalent
@@ -130,6 +149,9 @@ int main(void)
 			// Note: Requires -u _printf_float to be enabled in Linker settings
 			sprintf(buffer, "Averaged X : %f; Averaged Y : %f; Averaged Z : %f;\r\n\n",
 					gyro_velocity[0], gyro_velocity[1], gyro_velocity[2]);
+			HAL_UART_Transmit(&huart1, (uint8_t*)buffer, strlen(buffer), HAL_MAX_DELAY);
+
+			sprintf(buffer, "Gyroscope vector magnitude : %f;\r\n\n", gyro_vector_magnitude);
 			HAL_UART_Transmit(&huart1, (uint8_t*)buffer, strlen(buffer), HAL_MAX_DELAY);
 		}
 
