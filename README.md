@@ -63,3 +63,21 @@ Messages currently sent to the configured server are:
 
 `TCPSendString(...)` opens a TCP client connection, sends one string, then closes the connection.
 
+## Configure Connection To Your Server
+
+Before running, update Wi-Fi and server settings in `Core/Src/wifi_test.c`:
+
+1. Set your Wi-Fi credentials:
+- `WIFI_SSID`
+- `WIFI_PASS`
+
+2. Set your server endpoint:
+- `WIFI_SERVER_IP_0`
+- `WIFI_SERVER_IP_1`
+- `WIFI_SERVER_IP_2`
+- `WIFI_SERVER_IP_3`
+- `WIFI_SERVER_PORT`
+
+3. Ensure the MCU and server are on the same reachable network/subnet.
+4. Start your server listener (for example `python server.py`) and note the printed server IP.
+5. Rebuild and flash firmware after changing these values.
