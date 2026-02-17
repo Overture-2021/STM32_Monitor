@@ -10,13 +10,18 @@
 #include "../../Drivers/BSP/B-L4S5I-IOT01/stm32l4s5i_iot01_accelero.h"
 #include "../../Drivers/BSP/B-L4S5I-IOT01/stm32l4s5i_iot01_tsensor.h"
 #include "../../Drivers/BSP/B-L4S5I-IOT01/stm32l4s5i_iot01_gyro.h"
+#include "seeedoled.h"
 
 #include "stdio.h"
 #include "string.h"
 #include <math.h>
 #include <sys/stat.h>
 
+I2C_HandleTypeDef hi2c1;
+
 static void UART1_Init(void);
+static void MX_I2C1_Init(void);
+void Error_Handler(void);
 
 extern void initialise_monitor_handles(void);	// for semi-hosting support (printf). Will not be required if transmitting via UART
 
@@ -33,6 +38,11 @@ int main(void)
 
 	/* Reset of all peripherals, Initializes the Flash interface and the Systick. */
 	HAL_Init();
+	MX_I2C1_Init();
+    SeeedOLED_Init();
+    SeeedOLED_ClearDisplay();
+    SeeedOLED_SetTextXY(0, 0);
+    SeeedOLED_PutString("Sincerely...");
 
 	/* UART initialization  */
 	UART1_Init();
@@ -220,6 +230,50 @@ static void UART1_Init(void)
 
 }
 
+static void MX_I2C1_Init(void)
+{
+    RCC_PeriphCLKInitTypeDef periph_clk_init = {0};
+    GPIO_InitTypeDef gpio_init = {0};
+
+    periph_clk_init.PeriphClockSelection = RCC_PERIPHCLK_I2C1;
+    periph_clk_init.I2c1ClockSelection = RCC_I2C1CLKSOURCE_PCLK1;
+    if (HAL_RCCEx_PeriphCLKConfig(&periph_clk_init) != HAL_OK) {
+        Error_Handler();
+    }
+
+    __HAL_RCC_GPIOB_CLK_ENABLE();
+    __HAL_RCC_I2C1_CLK_ENABLE();
+
+    gpio_init.Pin = GPIO_PIN_8 | GPIO_PIN_9;
+    gpio_init.Mode = GPIO_MODE_AF_OD;
+    gpio_init.Pull = GPIO_PULLUP;
+    gpio_init.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
+    gpio_init.Alternate = GPIO_AF4_I2C1;
+    HAL_GPIO_Init(GPIOB, &gpio_init);
+
+    hi2c1.Instance = I2C1;
+    hi2c1.Init.Timing = 0x00303D5B;
+    hi2c1.Init.OwnAddress1 = 0;
+    hi2c1.Init.AddressingMode = I2C_ADDRESSINGMODE_7BIT;
+    hi2c1.Init.DualAddressMode = I2C_DUALADDRESS_DISABLE;
+    hi2c1.Init.OwnAddress2 = 0;
+    hi2c1.Init.OwnAddress2Masks = I2C_OA2_NOMASK;
+    hi2c1.Init.GeneralCallMode = I2C_GENERALCALL_DISABLE;
+    hi2c1.Init.NoStretchMode = I2C_NOSTRETCH_DISABLE;
+    if (HAL_I2C_Init(&hi2c1) != HAL_OK) {
+        Error_Handler();
+    }
+    if (HAL_I2CEx_ConfigAnalogFilter(&hi2c1, I2C_ANALOGFILTER_ENABLE) != HAL_OK) {
+        Error_Handler();
+    }
+}
+
+void Error_Handler(void)
+{
+    __disable_irq();
+    while (1) {
+    }
+}
 
 // Do not modify these lines of code. They are written to supress UART related warnings
 int _read(int file, char *ptr, int len) { return 0; }

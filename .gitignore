@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+
+# STM32CubeIDE build outputs
+/Debug/
+/Release/
+
+# Local OS / session artifacts
+.DS_Store
+teraterm.log
