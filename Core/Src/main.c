@@ -10,6 +10,7 @@
 #include "../../Drivers/BSP/B-L4S5I-IOT01/stm32l4s5i_iot01_accelero.h"
 #include "../../Drivers/BSP/B-L4S5I-IOT01/stm32l4s5i_iot01_tsensor.h"
 #include "../../Drivers/BSP/B-L4S5I-IOT01/stm32l4s5i_iot01_gyro.h"
+#include "../../Drivers/BSP/Components/es_wifi/es_wifi.h"
 #include "seeedoled.h"
 
 #include "stdio.h"
@@ -22,6 +23,8 @@ I2C_HandleTypeDef hi2c1;
 static void UART1_Init(void);
 static void MX_I2C1_Init(void);
 void Error_Handler(void);
+void wifi_test_run(void);
+ES_WIFI_Status_t TCPSendString(const char *text);
 
 extern void initialise_monitor_handles(void);	// for semi-hosting support (printf). Will not be required if transmitting via UART
 
@@ -43,7 +46,9 @@ int main(void)
 	MX_I2C1_Init();
     SeeedOLED_Init();
     SeeedOLED_ClearDisplay();
-
+    wifi_test_run();
+    (void)TCPSendString("Hello Alone");
+    HAL_Delay(10000);
 	/* UART initialization  */
 	UART1_Init();
 
@@ -139,6 +144,7 @@ int main(void)
 				if(fall==0) SeeedOLED_ClearDisplay();
 				SeeedOLED_SetTextXY(0, 0);
 				SeeedOLED_PutString("Fall Detected");
+				(void)TCPSendString("FALL!!!!!");
 				fall = 1;
 				time_lying = 100;
 			}
