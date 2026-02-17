@@ -31,6 +31,8 @@ int mov_avg_C(int N, int* accel_buff); // Reference C implementation
 
 UART_HandleTypeDef huart1;
 
+Button_TypeDef button;
+
 
 int main(void)
 {
@@ -41,14 +43,15 @@ int main(void)
 	MX_I2C1_Init();
     SeeedOLED_Init();
     SeeedOLED_ClearDisplay();
-    SeeedOLED_SetTextXY(0, 0);
-    SeeedOLED_PutString("Sincerely...");
 
 	/* UART initialization  */
 	UART1_Init();
 
+
+
 	/* Peripheral initializations using BSP functions */
 	BSP_LED_Init(LED2);
+	BSP_PB_Init(button, BUTTON_MODE_GPIO);
 	BSP_ACCELERO_Init();
 	BSP_GYRO_Init();
 
@@ -59,7 +62,10 @@ int main(void)
 	int accel_buff_y[4]={0};
 	int accel_buff_z[4]={0};
 	int fall = 0;
+	int jolt = 0;
+	int time_lying = 0;
 	int i=0;
+	int push = 0;
 	int delay_ms=100; //change delay time to suit your code
 
 	while (1)
@@ -114,8 +120,48 @@ int main(void)
 
 
 		// Fall detection logic
-		if (accel_vector_magnitude < 8.0f && gyro_vector_magnitude > 100.0f) {
-			fall = 1; // Fall detected
+		if (!jolt && accel_vector_magnitude < 8.0f && gyro_vector_magnitude > 100.0f) {
+			jolt = 1; // Fall detected
+		}
+		if(jolt){
+
+			if(time_lying==0){
+				SeeedOLED_ClearDisplay();
+				SeeedOLED_SetTextXY(0, 0);
+				SeeedOLED_PutString("  Did you fall?");
+				SeeedOLED_SetTextXY(1, 0);
+				SeeedOLED_PutString("Press button to");
+				SeeedOLED_SetTextXY(2, 0);
+				SeeedOLED_PutString("confirm health");
+			}
+
+			if(time_lying>50 && time_lying != 100){
+				if(fall==0) SeeedOLED_ClearDisplay();
+				SeeedOLED_SetTextXY(0, 0);
+				SeeedOLED_PutString("Fall Detected");
+				fall = 1;
+				time_lying = 100;
+			}
+			else{
+				time_lying+=1;
+			}
+		}
+		else{
+
+			SeeedOLED_SetTextXY(0, 0);
+			SeeedOLED_PutString("Alive");
+		}
+
+
+		push = BSP_PB_GetState(button);
+		if (!push){
+			SeeedOLED_ClearDisplay();
+			SeeedOLED_SetTextXY(0, 0);
+			SeeedOLED_PutString("CLR");
+			HAL_Delay(1000);
+			fall = 0;
+			jolt = 0;
+			time_lying=0;
 		}
 		// End of fall detection logic
 
@@ -168,9 +214,12 @@ int main(void)
 
 			sprintf(buffer, "Fall detected : %d;\r\n\n", fall);
 			HAL_UART_Transmit(&huart1, (uint8_t*)buffer, strlen(buffer), HAL_MAX_DELAY);
+
+			sprintf(buffer, "Pushbutton : %d;\r\n\n", push);
+			HAL_UART_Transmit(&huart1, (uint8_t*)buffer, strlen(buffer), HAL_MAX_DELAY);
 		}
 
-		HAL_Delay(delay_ms);	// 1 second delay
+		HAL_Delay(delay_ms);	// 100 ms delay
 
 		i++;
 
