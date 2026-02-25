@@ -269,3 +269,16 @@ void SeeedOLED_Init(void)
     SeeedOLED_SetPageMode();
     SeeedOLED_ClearDisplay();
 }
+
+void SeeedOLED_ClearRow(uint8_t row)
+{
+    if (row > 7) return;
+
+    // 定位到该行的起始列
+    SeeedOLED_SetTextXY(row, 0);
+
+    // 填充 16 个空格来清除该行（因为 128 像素宽 / 8 像素字符宽 = 16 个字符）
+    for (uint8_t i = 0; i < 16; i++) {
+        SeeedOLED_PutChar(' ');
+    }
+}
