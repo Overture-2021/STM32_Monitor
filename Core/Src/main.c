@@ -12,6 +12,7 @@
 #include "../../Drivers/BSP/B-L4S5I-IOT01/stm32l4s5i_iot01_gyro.h"
 #include "../../Drivers/BSP/Components/es_wifi/es_wifi.h"
 #include "seeedoled.h"
+#include "seeedbuzzer.h"
 
 #include "stdio.h"
 #include "string.h"
@@ -46,6 +47,7 @@ int main(void)
 	MX_I2C1_Init();
     SeeedOLED_Init();
     SeeedOLED_ClearDisplay();
+    SeeedBuzzer_Init();
     wifi_test_run();
     (void)TCPSendString("Hello Alone");
     HAL_Delay(10000);
@@ -138,6 +140,7 @@ int main(void)
 				SeeedOLED_PutString("Press button to");
 				SeeedOLED_SetTextXY(2, 0);
 				SeeedOLED_PutString("confirm health");
+				SeeedBuzzer_Alert(100,100);
 			}
 
 			if(time_lying>50 && time_lying != 100){
@@ -145,6 +148,7 @@ int main(void)
 				SeeedOLED_SetTextXY(0, 0);
 				SeeedOLED_PutString("Fall Detected");
 				(void)TCPSendString("FALL!!!!!");
+				SeeedBuzzer_Beep(500);
 				fall = 1;
 				time_lying = 100;
 			}
