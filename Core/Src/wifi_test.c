@@ -10,12 +10,12 @@ static ES_WIFIObject_t wifi_obj;
 static uint8_t wifi_tx_staging[ES_WIFI_DATA_SIZE + ES_WIFI_PAYLOAD_SIZE + 32U];
 static uint16_t wifi_tx_staged_len = 0U;
 
-#define WIFI_SSID              "---"
-#define WIFI_PASS              "---"
-#define WIFI_SERVER_IP_0       0
-#define WIFI_SERVER_IP_1       0
-#define WIFI_SERVER_IP_2       10
-#define WIFI_SERVER_IP_3       7
+#define WIFI_SSID              "HONOR 80 GT"
+#define WIFI_PASS              "24682468"
+#define WIFI_SERVER_IP_0       192
+#define WIFI_SERVER_IP_1       168
+#define WIFI_SERVER_IP_2       180
+#define WIFI_SERVER_IP_3       53
 #define WIFI_SERVER_PORT       5000
 
 static void wifi_fail(void)

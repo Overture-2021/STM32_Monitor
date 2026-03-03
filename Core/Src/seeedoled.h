@@ -69,6 +69,7 @@ void SeeedOLED_SendCommand(uint8_t cmd);
 /* 写一段数据（一般内部用） */
 void SeeedOLED_SendData(uint8_t data);
 
+
 #ifdef __cplusplus
 }
 #endif

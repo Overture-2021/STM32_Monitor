@@ -9,9 +9,11 @@
 #include "main.h"
 #include "../../Drivers/BSP/B-L4S5I-IOT01/stm32l4s5i_iot01_accelero.h"
 #include "../../Drivers/BSP/B-L4S5I-IOT01/stm32l4s5i_iot01_tsensor.h"
+#include "../../Drivers/BSP/B-L4S5I-IOT01/stm32l4s5i_iot01_hsensor.h"
 #include "../../Drivers/BSP/B-L4S5I-IOT01/stm32l4s5i_iot01_gyro.h"
 #include "../../Drivers/BSP/Components/es_wifi/es_wifi.h"
 #include "seeedoled.h"
+#include "seeedbuzzer.h"
 
 #include "stdio.h"
 #include "string.h"
@@ -46,6 +48,7 @@ int main(void)
 	MX_I2C1_Init();
     SeeedOLED_Init();
     SeeedOLED_ClearDisplay();
+    SeeedBuzzer_Init();
     wifi_test_run();
     (void)TCPSendString("Hello Alone");
     HAL_Delay(10000);
@@ -59,6 +62,7 @@ int main(void)
 	BSP_PB_Init(button, BUTTON_MODE_GPIO);
 	BSP_ACCELERO_Init();
 	BSP_GYRO_Init();
+	BSP_HSENSOR_Init();
 
 	/*Set the initial LED state to off*/
 	BSP_LED_Off(LED2);
@@ -72,6 +76,7 @@ int main(void)
 	int i=0;
 	int push = 0;
 	int delay_ms=100; //change delay time to suit your code
+	int damp = 0;
 
 	while (1)
 	{
@@ -99,6 +104,9 @@ int main(void)
 		gyro_velocity[1]=(gyro_data[1]*1.0/(1000));
 		gyro_velocity[2]=(gyro_data[2]*1.0/(1000));
 
+		float h_data;
+		h_data = BSP_HSENSOR_ReadHumidity();
+
 
 		//Preprocessing the filtered outputs  The same needs to be done for the output from the C program as well
 		//float accel_filt_asm[3]={0}; // final value of filtered acceleration values
@@ -123,6 +131,17 @@ int main(void)
 				(gyro_velocity[1] * gyro_velocity[1]) +
 				(gyro_velocity[2] * gyro_velocity[2]));
 
+		//Rainy days logic
+		if (h_data > 80.0f && !damp) {
+			damp = 1;
+			SeeedOLED_SetTextXY(5, 0);
+			SeeedOLED_PutString("Rainy! Careful:)");
+		} else if (h_data <= 80.0f && damp) {
+			damp = 0;
+			SeeedOLED_SetTextXY(5, 0);
+			SeeedOLED_PutString("                ");
+		}
+
 
 		// Fall detection logic
 		if (!jolt && accel_vector_magnitude < 8.0f && gyro_vector_magnitude > 100.0f) {
@@ -138,6 +157,7 @@ int main(void)
 				SeeedOLED_PutString("Press button to");
 				SeeedOLED_SetTextXY(2, 0);
 				SeeedOLED_PutString("confirm health");
+				SeeedBuzzer_Alert(100,100);
 			}
 
 			if(time_lying>50 && time_lying != 100){
@@ -145,6 +165,7 @@ int main(void)
 				SeeedOLED_SetTextXY(0, 0);
 				SeeedOLED_PutString("Fall Detected");
 				(void)TCPSendString("FALL!!!!!");
+				SeeedBuzzer_Beep(500);
 				fall = 1;
 				time_lying = 100;
 			}
@@ -216,6 +237,9 @@ int main(void)
 			HAL_UART_Transmit(&huart1, (uint8_t*)buffer, strlen(buffer), HAL_MAX_DELAY);
 
 			sprintf(buffer, "Gyroscope vector magnitude : %f;\r\n\n", gyro_vector_magnitude);
+			HAL_UART_Transmit(&huart1, (uint8_t*)buffer, strlen(buffer), HAL_MAX_DELAY);
+
+			sprintf(buffer, "Humidity sensor readings : %f;\r\n\n", h_data);
 			HAL_UART_Transmit(&huart1, (uint8_t*)buffer, strlen(buffer), HAL_MAX_DELAY);
 
 			sprintf(buffer, "Fall detected : %d;\r\n\n", fall);
