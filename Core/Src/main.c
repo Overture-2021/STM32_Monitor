@@ -132,11 +132,11 @@ int main(void)
 				(gyro_velocity[2] * gyro_velocity[2]));
 
 		//Rainy days logic
-		if (h_data > 50.0f && !damp) {
+		if (h_data > 80.0f && !damp) {
 			damp = 1;
 			SeeedOLED_SetTextXY(5, 0);
 			SeeedOLED_PutString("Rainy! Careful:)");
-		} else if (h_data <= 50.0f && damp) {
+		} else if (h_data <= 80.0f && damp) {
 			damp = 0;
 			SeeedOLED_SetTextXY(5, 0);
 			SeeedOLED_PutString("                ");

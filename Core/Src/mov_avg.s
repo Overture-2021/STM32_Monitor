@@ -16,24 +16,22 @@
  .align 2
 @ CG2028 Assignment, Sem 2, AY 2025/26
 @ (c) ECE NUS, 2025
-@ Write Student 1’s Name here: ABCD (A1234567R)
+@ Write Student 1’s Name here: Wang Pengjin (A0311902U)
 @ Write Student 2’s Name here: WXYZ (A0000007X)
 @ You could create a look-up table of registers here:
-@ R0 ...
-@ R1 ...
+@ R0 Input: Size of filter / Output: Average of values
+@ R1 Input: Address of buffer
+@ R2 Counter
+@ R3 Sum of values
+@ R4 Current value
 @ write your program from here:
 mov_avg:
- PUSH {r2-r11, lr}
+ PUSH {r2-r4, lr}
  CMP R0, #0
- BEQ ZERO_CASE
+ BLE N_Z_CASE
 
  MOV R2, R0
  MOV R3, #0
-
- B LOOP
-
- ZERO_CASE:
- 	POP {r2-r4, pc}
 
  LOOP:
  	LDR R4, [R1], #4
@@ -41,4 +39,9 @@ mov_avg:
  	SUBS R2, #1
  	BNE LOOP
  SDIV R0, R3, R0
- POP {r2-r11, pc}
+ POP {r2-r4, pc}
+
+ N_Z_CASE:
+ 	MOV R0, #0
+ 	POP {r2-r4, pc}
+
