@@ -17,7 +17,7 @@
 @ CG2028 Assignment, Sem 2, AY 2025/26
 @ (c) ECE NUS, 2025
 @ Write Student 1’s Name here: Wang Pengjin (A0311902U)
-@ Write Student 2’s Name here: WXYZ (A0000007X)
+@ Write Student 2’s Name here: Cui Jiahao (A0311801X)
 @ You could create a look-up table of registers here:
 @ R0 Input: Size of filter / Output: Average of values
 @ R1 Input: Address of buffer
@@ -44,4 +44,5 @@ mov_avg:
  N_Z_CASE:
  	MOV R0, #0
  	POP {r2-r4, pc}
+
 
